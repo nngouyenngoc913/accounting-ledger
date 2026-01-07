@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Accounting Schedule Test Console (VAS / TT200)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+body {
+    font-family: system-ui, Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+}
+h1 {
+    text-align: center;
+}
+.section {
+    background: #ffffff;
+    padding: 16px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+label {
+    font-weight: 600;
+    display: block;
+    margin-top: 10px;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    font-family: monospace;
+}
+button {
+    margin-top: 12px;
+    padding: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover {
+    background: #1e40af;
+}
+.output {
+    background: #0f172a;
+    color: #e5e7eb;
+    padding: 12px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+    border-radius: 6px;
+    min-height: 80px;
+    font-family: monospace;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧮 Accounting Schedule Test Console</h1>
+
+<div class="grid">
+
+<!-- ================= Depreciation ================= -->
+<div class="section">
+    <h3>1️⃣ Depreciation (Straight-line)</h3>
+
+    <label>Asset Value</label>
+    <input id="dep_value" value="120000000">
+
+    <label>Years</label>
+    <input id="dep_years" value="5">
+
+    <button onclick="runDepreciation()">Run</button>
+
+    <div id="dep_out" class="output"></div>
+</div>
+
+<!-- ================= Amortization ================= -->
+<div class="section">
+    <h3>2️⃣ Amortization (VAS 04)</h3>
+
+    <label>Value</label>
+    <input id="amo_value" value="24000000">
+
+    <label>Months</label>
+    <input id="amo_months" value="24">
+
+    <label>Start date (dd/mm/yyyy)</label>
+    <input id="amo_date" value="01/01/2024">
+
+    <button onclick="runAmortization()">Run</button>
+
+    <div id="amo_out" class="output"></div>
+</div>
+
+<!-- ================= COGS ================= -->
+<div class="section">
+    <h3>3️⃣ Cost of Goods Sold</h3>
+
+    <label>Transactions (qty:price)</label>
+    <textarea id="cogs_data">10:100,15:110,-18:0</textarea>
+
+    <label>Method</label>
+    <select id="cogs_method">
+        <option value="FIFO">FIFO</option>
+        <option value="LIFO">LIFO</option>
+    </select>
+
+    <button onclick="runCOGS()">Run</button>
+
+    <div id="cogs_out" class="output"></div>
+</div>
+
+<!-- ================= CD ================= -->
+<div class="section">
+    <h3>4️⃣ Certificate of Deposit</h3>
+
+    <label>Principal</label>
+    <input id="cd_principal" value="100000000">
+
+    <label>Annual Rate</label>
+    <input id="cd_rate" value="0.06">
+
+    <label>Months</label>
+    <input id="cd_months" value="12">
+
+    <label>Start date (dd/mm/yyyy)</label>
+    <input id="cd_date" value="01/01/2024">
+
+    <button onclick="runCD()">Run</button>
+
+    <div id="cd_out" class="output"></div>
+</div>
+
+<!-- ================= Payroll ================= -->
+<div class="section">
+    <h3>5️⃣ Payroll & PIT</h3>
+
+    <label>Base salary</label>
+    <input id="pay_base" value="15000000">
+
+    <label>OT hours</label>
+    <input id="pay_ot" value="10">
+
+    <label>OT type</label>
+    <select id="pay_type">
+        <option value="weekday">Weekday</option>
+        <option value="weekend">Weekend</option>
+        <option value="holiday">Holiday</option>
+    </select>
+
+    <label>Bonus</label>
+    <input id="pay_bonus" value="2000000">
+
+    <label>Allowance</label>
+    <input id="pay_allow" value="1000000">
+
+    <label>Benefits</label>
+    <input id="pay_benefits" value="0">
+
+    <label>Dependents</label>
+    <input id="pay_dep" value="1">
+
+    <button onclick="runPayroll()">Run</button>
+
+    <div id="pay_out" class="output"></div>
+</div>
+
+</div>
+
+<script>
+function runDepreciation() {
+    const v = dep_value.value, y = dep_years.value;
+    dep_out.textContent =
+        `DepreciationSchedule(value=${v}, years=${y})\n` +
+        `→ Annual: ${ (v/y).toLocaleString() }\n` +
+        `→ Monthly: ${ (v/y/12).toLocaleString() }`;
+}
+
+function runAmortization() {
+    amo_out.textContent =
+        "AmortizationSchedule\n\n" +
+        "Backend-calculated daily proration\n" +
+        "→ See Python compute_schedule()";
+}
+
+function runCOGS() {
+    const rows = cogs_data.value.split(",");
+    cogs_out.textContent =
+        `${cogs_method.value} method\n\n` +
+        rows.map(r => `Transaction: ${r}`).join("\n");
+}
+
+function runCD() {
+    cd_out.textContent =
+        "CertificateOfDeposit\n\n" +
+        "Interest calculated daily / month\n" +
+        "→ See compute_interest()";
+}
+
+function runPayroll() {
+    pay_out.textContent =
+        "PayrollSchedule\n\n" +
+        "Gross + OT + Insurance + PIT\n" +
+        "→ TT111 logic";
+}
+</script>
+
+</body>
+</html>
